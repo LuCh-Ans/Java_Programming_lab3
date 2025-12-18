@@ -1,4 +1,6 @@
 import java.util.Random;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 //генерация клиентов
 public class ClientGenerator implements Runnable {
@@ -6,14 +8,14 @@ public class ClientGenerator implements Runnable {
     private static final String[] DISHES = {
             "Пицца", "Тартар", "Паста", "Жульен", "Стейк"
     };
-    //ссылка на кухню
-    private final Kitchen kitchen;
+    //очередь к официантам
+    private final BlockingQueue<Order> pendingOrders;
     //счетчик заказов
     private final AtomicInteger orderId = new AtomicInteger();
     private final Random random = new Random();
 
-    public ClientGenerator(Kitchen kitchen) {
-        this.kitchen = kitchen;
+    public ClientGenerator(BlockingQueue<Order> pendingOrders) {
+        this.pendingOrders = pendingOrders;
     }
 
     @Override
@@ -25,7 +27,7 @@ public class ClientGenerator implements Runnable {
                 String dish = DISHES[random.nextInt(DISHES.length)];
                 int cookTime = 1000 + random.nextInt(3000);
                 Order order = new Order(id, dish, cookTime);
-                kitchen.addOrder(order);
+                pendingOrders.put(order);
                 Log.log("Клиент сделал заказ " + id + " (" + dish + ")");
                 Thread.sleep(700);
             }
